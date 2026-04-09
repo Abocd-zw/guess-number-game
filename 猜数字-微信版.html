@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="一个适合在微信里打开游玩的猜数字 H5 小游戏。">
+    <meta name="theme-color" content="#f97316">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="x5-fullscreen" content="true">
+    <meta name="x5-page-mode" content="app">
+    <meta name="renderer" content="webkit">
+    <title>猜数字</title>
+    <style>
+        :root {
+            --bg-1: #fff7ed;
+            --bg-2: #ffe4e6;
+            --card: rgba(255, 255, 255, 0.92);
+            --text: #7c2d12;
+            --muted: #9a3412;
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --secondary: #fb7185;
+            --success: #16a34a;
+            --border: rgba(249, 115, 22, 0.18);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top, rgba(251, 113, 133, 0.24), transparent 35%),
+                linear-gradient(180deg, var(--bg-1), var(--bg-2));
+        }
+
+        .page {
+            width: min(100%, 520px);
+            margin: 0 auto;
+            padding: 22px 16px 28px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 34px;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 14px 30px rgba(124, 45, 18, 0.08);
+            padding: 18px;
+            backdrop-filter: blur(8px);
+        }
+
+        .section + .section {
+            margin-top: 14px;
+        }
+
+        .label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .difficulty-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .chip {
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            background: #fff;
+            color: var(--text);
+            border-radius: 999px;
+            min-height: 44px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            border-color: transparent;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            background: #fff;
+            border-radius: 18px;
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid rgba(249, 115, 22, 0.12);
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .guess-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 52px;
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            border-radius: 16px;
+            padding: 0 16px;
+            font-size: 18px;
+            color: var(--text);
+            background: #fff;
+            outline: none;
+        }
+
+        .guess-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            min-height: 52px;
+            padding: 0 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid rgba(249, 115, 22, 0.16);
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .message {
+            margin-top: 14px;
+            border-radius: 18px;
+            padding: 14px 16px;
+            background: #fff7ed;
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.6;
+            min-height: 56px;
+        }
+
+        .message.success {
+            background: #f0fdf4;
+            color: var(--success);
+        }
+
+        .history {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #fff;
+            border: 1px solid rgba(249, 115, 22, 0.12);
+            border-radius: 16px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .history-result {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .footer-tip {
+            margin-top: 14px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .share-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .deploy-note {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px dashed rgba(249, 115, 22, 0.24);
+            border-radius: 16px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 420px) {
+            .hero h1 {
+                font-size: 30px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .input-row,
+            .actions,
+            .share-bar,
+            .difficulty-row {
+                grid-template-columns: 1fr;
+                display: grid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <h1>猜数字</h1>
+            <p>适合微信打开的轻量小游戏，输入数字后立刻给你提示。</p>
+        </section>
+
+        <section class="card">
+            <div class="section">
+                <span class="label">选择范围</span>
+                <div class="difficulty-row">
+                    <button class="chip active" data-max="100">1 - 100</button>
+                    <button class="chip" data-max="300">1 - 300</button>
+                    <button class="chip" data-max="1000">1 - 1000</button>
+                </div>
+            </div>
+
+            <div class="section stats">
+                <div class="stat">
+                    <span id="rangeText" class="stat-value">100</span>
+                    <span class="stat-label">最大数字</span>
+                </div>
+                <div class="stat">
+                    <span id="tryCount" class="stat-value">0</span>
+                    <span class="stat-label">已猜次数</span>
+                </div>
+                <div class="stat">
+                    <span id="bestRecord" class="stat-value">-</span>
+                    <span class="stat-label">最好成绩</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <label class="label" for="guessInput">请输入你猜的数字</label>
+                <div class="input-row">
+                    <input id="guessInput" class="guess-input" type="number" inputmode="numeric" placeholder="输入数字" min="1">
+                    <button id="guessBtn" class="btn btn-primary">猜一下</button>
+                </div>
+                <div class="actions">
+                    <button id="restartBtn" class="btn btn-secondary">重新开始</button>
+                    <button id="showRuleBtn" class="btn btn-secondary">玩法说明</button>
+                </div>
+                <div id="message" class="message">我已经想好一个数字了，开始猜吧。</div>
+            </div>
+
+            <div class="section">
+                <span class="label">猜测记录</span>
+                <ul id="historyList" class="history"></ul>
+            </div>
+
+            <div class="section">
+                <span class="label">分享和部署</span>
+                <div class="share-bar">
+                    <button id="copyLinkBtn" class="btn btn-secondary">复制当前链接</button>
+                    <button id="shareBtn" class="btn btn-secondary">系统分享</button>
+                </div>
+                <div class="deploy-note">
+                    这页要先部署成公网 HTTPS 链接，再发到微信里打开。
+                    <br>
+                    如果你现在看到的是本地文件，先上传到静态托管，再复制线上链接。
+                </div>
+            </div>
+        </section>
+
+        <div class="footer-tip">
+            普通 H5 不能直接嵌在微信聊天气泡里运行。
+            <br>
+            但这个页面部署成链接后，发到微信里点开就能玩。
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY = 'guess-number-best-records';
+        const chips = Array.from(document.querySelectorAll('.chip'));
+        const rangeText = document.getElementById('rangeText');
+        const tryCountEl = document.getElementById('tryCount');
+        const bestRecordEl = document.getElementById('bestRecord');
+        const guessInput = document.getElementById('guessInput');
+        const guessBtn = document.getElementById('guessBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const showRuleBtn = document.getElementById('showRuleBtn');
+        const copyLinkBtn = document.getElementById('copyLinkBtn');
+        const shareBtn = document.getElementById('shareBtn');
+        const messageEl = document.getElementById('message');
+        const historyList = document.getElementById('historyList');
+
+        let maxNumber = 100;
+        let answer = 0;
+        let tryCount = 0;
+        let finished = false;
+        let bestRecords = loadBestRecords();
+
+        function loadBestRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+            } catch (error) {
+                return {};
+            }
+        }
+
+        function saveBestRecords() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(bestRecords));
+        }
+
+        function updateBestRecord() {
+            bestRecordEl.textContent = bestRecords[maxNumber] || '-';
+        }
+
+        function setMessage(text, success) {
+            messageEl.textContent = text;
+            messageEl.classList.toggle('success', Boolean(success));
+        }
+
+        function addHistoryItem(value, resultText) {
+            const item = document.createElement('li');
+            item.className = 'history-item';
+            item.innerHTML = `
+                <strong>你猜了 ${value}</strong>
+                <span class="history-result">${resultText}</span>
+            `;
+            historyList.prepend(item);
+        }
+
+        function resetGame() {
+            answer = Math.floor(Math.random() * maxNumber) + 1;
+            tryCount = 0;
+            finished = false;
+            tryCountEl.textContent = '0';
+            historyList.innerHTML = '';
+            guessInput.value = '';
+            guessInput.max = String(maxNumber);
+            rangeText.textContent = String(maxNumber);
+            updateBestRecord();
+            setMessage(`我已经想好 1 到 ${maxNumber} 之间的数字了，来猜吧。`, false);
+        }
+
+        function updateDifficulty(nextMax) {
+            maxNumber = nextMax;
+            chips.forEach(chip => {
+                chip.classList.toggle('active', Number(chip.dataset.max) === nextMax);
+            });
+            resetGame();
+        }
+
+        function finishGame() {
+            finished = true;
+            if (!bestRecords[maxNumber] || tryCount < bestRecords[maxNumber]) {
+                bestRecords[maxNumber] = tryCount;
+                saveBestRecords();
+            }
+            updateBestRecord();
+        }
+
+        function submitGuess() {
+            if (finished) {
+                setMessage('这一局已经结束了，点“重新开始”再玩一局。', false);
+                return;
+            }
+
+            const value = Number(guessInput.value);
+            if (!Number.isInteger(value) || value < 1 || value > maxNumber) {
+                setMessage(`请输入 1 到 ${maxNumber} 之间的整数。`, false);
+                return;
+            }
+
+            tryCount += 1;
+            tryCountEl.textContent = String(tryCount);
+
+            if (value === answer) {
+                addHistoryItem(value, '猜对了');
+                setMessage(`猜对了，你一共猜了 ${tryCount} 次。`, true);
+                finishGame();
+            } else if (value < answer) {
+                addHistoryItem(value, '小了');
+                setMessage('你猜小了，再试一次。', false);
+            } else {
+                addHistoryItem(value, '大了');
+                setMessage('你猜大了，再试一次。', false);
+            }
+
+            guessInput.value = '';
+            guessInput.focus();
+        }
+
+        async function copyCurrentLink() {
+            if (!/^https?:/i.test(window.location.href)) {
+                setMessage('当前还是本地文件，先部署成公网 HTTPS 链接后再复制。', false);
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(window.location.href);
+                setMessage('链接已复制，可以直接发到微信聊天里。', false);
+            } catch (error) {
+                window.prompt('复制这个链接发到微信：', window.location.href);
+            }
+        }
+
+        async function shareCurrentPage() {
+            if (!/^https?:/i.test(window.location.href)) {
+                setMessage('当前还是本地文件，先部署成公网 HTTPS 链接后再分享。', false);
+                return;
+            }
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '猜数字',
+                        text: '来玩这个猜数字小游戏',
+                        url: window.location.href
+                    });
+                    return;
+                } catch (error) {
+                    if (error && error.name === 'AbortError') {
+                        return;
+                    }
+                }
+            }
+
+            copyCurrentLink();
+        }
+
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                updateDifficulty(Number(chip.dataset.max));
+            });
+        });
+
+        guessBtn.addEventListener('click', submitGuess);
+        restartBtn.addEventListener('click', resetGame);
+        copyLinkBtn.addEventListener('click', copyCurrentLink);
+        shareBtn.addEventListener('click', shareCurrentPage);
+        showRuleBtn.addEventListener('click', () => {
+            setMessage('玩法很简单：系统随机生成一个数字，你根据“大了”或“小了”的提示继续猜，直到猜中。', false);
+        });
+
+        guessInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                submitGuess();
+            }
+        });
+
+        resetGame();
+    </script>
+</body>
+</html>
