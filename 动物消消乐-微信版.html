@@ -242,13 +242,26 @@
                 --tile-size: 60px;
             }
 
-            .hero h1 {
-                font-size: 30px;
+            .page {
+                padding: 12px 10px 20px;
             }
 
-            .stats,
-            .actions {
-                grid-template-columns: 1fr;
+            .hero {
+                margin-bottom: 10px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+                margin-bottom: 4px;
+            }
+
+            .hero p {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+
+            .card {
+                padding: 12px;
             }
 
             .stats {
@@ -256,16 +269,67 @@
                 gap: 6px;
             }
 
-            .board {
-                aspect-ratio: 536 / 676;
+            .stat {
+                padding: 6px 4px;
             }
 
-            .tile {
-                font-size: 28px;
+            .stat-value {
+                font-size: 14px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .message {
+                min-height: 58px;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+                font-size: 13px;
+                line-height: 1.55;
+            }
+
+            .board-shell {
+                padding: 8px;
+            }
+
+            .board {
+                height: min(54vh, calc((100vw - 36px) * 676 / 536));
+                min-height: 360px;
+                aspect-ratio: auto;
             }
 
             .tray {
                 grid-template-columns: repeat(7, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            .tray-wrap {
+                padding: 10px;
+                margin-top: 10px;
+            }
+
+            .tray-title {
+                font-size: 12px;
+                margin-bottom: 8px;
+            }
+
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                margin-top: 10px;
+            }
+
+            .btn {
+                min-height: 42px;
+                font-size: 13px;
+                border-radius: 14px;
+            }
+
+            .footer {
+                margin-top: 10px;
+                font-size: 12px;
+                line-height: 1.5;
             }
         }
     </style>
@@ -521,11 +585,15 @@
             const width = boardEl.clientWidth || BASE_BOARD_WIDTH;
             const height = boardEl.clientHeight || Math.round(width * BASE_BOARD_HEIGHT / BASE_BOARD_WIDTH);
             const scale = Math.min(width / BASE_BOARD_WIDTH, height / BASE_BOARD_HEIGHT);
+            const offsetX = (width - BASE_BOARD_WIDTH * scale) / 2;
+            const offsetY = (height - BASE_BOARD_HEIGHT * scale) / 2;
 
             return {
                 width,
                 height,
                 scale,
+                offsetX,
+                offsetY,
                 tileSize: BASE_TILE_SIZE * scale
             };
         }
@@ -552,8 +620,8 @@
                     const available = isTileAvailable(tile);
                     button.className = `tile ${available ? 'available' : 'blocked'}`;
                     button.textContent = tile.animal;
-                    button.style.left = `${tile.x * metrics.scale}px`;
-                    button.style.top = `${tile.y * metrics.scale}px`;
+                    button.style.left = `${metrics.offsetX + tile.x * metrics.scale}px`;
+                    button.style.top = `${metrics.offsetY + tile.y * metrics.scale}px`;
                     button.style.width = `${metrics.tileSize}px`;
                     button.style.height = `${metrics.tileSize}px`;
                     button.style.borderRadius = `${18 * metrics.scale}px`;
