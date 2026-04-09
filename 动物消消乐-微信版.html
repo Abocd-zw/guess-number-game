@@ -69,8 +69,8 @@
         .stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
+            gap: 8px;
+            margin-bottom: 12px;
             max-width: 560px;
             margin-left: auto;
             margin-right: auto;
@@ -78,22 +78,24 @@
 
         .stat {
             background: #fff;
-            border-radius: 18px;
-            padding: 12px 10px;
+            border-radius: 14px;
+            padding: 8px 6px;
             text-align: center;
             border: 1px solid rgba(255, 122, 162, 0.14);
         }
 
         .stat-value {
             display: block;
-            font-size: 22px;
+            font-size: 16px;
             font-weight: 700;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
+            line-height: 1.2;
         }
 
         .stat-label {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--muted);
+            line-height: 1.2;
         }
 
         .message {
@@ -116,11 +118,13 @@
             padding: 12px;
             max-width: 560px;
             margin: 0 auto;
+            width: 100%;
         }
 
         .board {
             position: relative;
-            height: 700px;
+            width: 100%;
+            aspect-ratio: 536 / 676;
             border-radius: 20px;
             background:
                 radial-gradient(circle at top, rgba(255,255,255,0.85), transparent 55%),
@@ -186,8 +190,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
-            min-height: 54px;
+            font-size: clamp(20px, 5vw, 30px);
+            min-height: 48px;
         }
 
         .actions {
@@ -247,12 +251,17 @@
                 grid-template-columns: 1fr;
             }
 
+            .stats {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+
             .board {
-                height: 580px;
+                aspect-ratio: 536 / 676;
             }
 
             .tile {
-                font-size: 30px;
+                font-size: 28px;
             }
 
             .tray {
@@ -313,9 +322,9 @@
     </main>
 
     <script>
-        const TILE_SIZE = 68;
-        const BOARD_WIDTH = 536;
-        const BOARD_HEIGHT = 676;
+        const BASE_TILE_SIZE = 68;
+        const BASE_BOARD_WIDTH = 536;
+        const BASE_BOARD_HEIGHT = 676;
         const TRAY_LIMIT = 7;
         const TOTAL_LEVELS = 2;
         const compliments = [
@@ -407,10 +416,10 @@
             const maxX = Math.max(...positions.map(position => position.x));
             const minY = Math.min(...positions.map(position => position.y));
             const maxY = Math.max(...positions.map(position => position.y));
-            const contentWidth = maxX - minX + TILE_SIZE;
-            const contentHeight = maxY - minY + TILE_SIZE;
-            const offsetX = Math.round((BOARD_WIDTH - contentWidth) / 2 - minX);
-            const offsetY = Math.round((BOARD_HEIGHT - contentHeight) / 2 - minY);
+            const contentWidth = maxX - minX + BASE_TILE_SIZE;
+            const contentHeight = maxY - minY + BASE_TILE_SIZE;
+            const offsetX = Math.round((BASE_BOARD_WIDTH - contentWidth) / 2 - minX);
+            const offsetY = Math.round((BASE_BOARD_HEIGHT - contentHeight) / 2 - minY);
 
             return positions.map(position => ({
                 ...position,
@@ -505,7 +514,20 @@
         function overlap(tile, otherTile) {
             const dx = Math.abs(tile.x - otherTile.x);
             const dy = Math.abs(tile.y - otherTile.y);
-            return dx < TILE_SIZE * 0.8 && dy < TILE_SIZE * 0.8;
+            return dx < BASE_TILE_SIZE * 0.8 && dy < BASE_TILE_SIZE * 0.8;
+        }
+
+        function getBoardMetrics() {
+            const width = boardEl.clientWidth || BASE_BOARD_WIDTH;
+            const height = boardEl.clientHeight || Math.round(width * BASE_BOARD_HEIGHT / BASE_BOARD_WIDTH);
+            const scale = Math.min(width / BASE_BOARD_WIDTH, height / BASE_BOARD_HEIGHT);
+
+            return {
+                width,
+                height,
+                scale,
+                tileSize: BASE_TILE_SIZE * scale
+            };
         }
 
         function isTileAvailable(tile) {
@@ -520,6 +542,7 @@
 
         function renderBoard() {
             boardEl.innerHTML = '';
+            const metrics = getBoardMetrics();
 
             tiles
                 .filter(tile => !tile.removed)
@@ -529,8 +552,12 @@
                     const available = isTileAvailable(tile);
                     button.className = `tile ${available ? 'available' : 'blocked'}`;
                     button.textContent = tile.animal;
-                    button.style.left = `${tile.x}px`;
-                    button.style.top = `${tile.y}px`;
+                    button.style.left = `${tile.x * metrics.scale}px`;
+                    button.style.top = `${tile.y * metrics.scale}px`;
+                    button.style.width = `${metrics.tileSize}px`;
+                    button.style.height = `${metrics.tileSize}px`;
+                    button.style.borderRadius = `${18 * metrics.scale}px`;
+                    button.style.fontSize = `${34 * metrics.scale}px`;
                     button.style.zIndex = String(tile.layer + 1);
                     button.disabled = finished || transitioning || !available;
                     button.addEventListener('click', () => pickTile(tile.id));
@@ -751,6 +778,10 @@
         shuffleBtn.addEventListener('click', shuffleRemainingTiles);
         ruleBtn.addEventListener('click', () => {
             setMessage('规则很简单：只能点没被盖住的卡片，进入下方卡槽后，3 个相同自动消除；先过第 1 关，再挑战更难的第 2 关。');
+        });
+
+        window.addEventListener('resize', () => {
+            renderBoard();
         });
 
         startGame();
