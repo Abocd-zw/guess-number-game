@@ -2,11 +2,134 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="refresh" content="0; url=./猜数字-微信版.html">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>跳转中</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="青青宝贝专属小游戏合集。">
+    <meta name="theme-color" content="#ff7aa2">
+    <title>青青宝贝专属小游戏合集</title>
+    <style>
+        :root {
+            --bg-top: #fff3f7;
+            --bg-bottom: #ffe8ef;
+            --text: #7a284b;
+            --muted: #a14f73;
+            --card: rgba(255, 255, 255, 0.92);
+            --primary: #ff7aa2;
+            --secondary: #ff9f6e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top, rgba(255,255,255,0.7), transparent 35%),
+                linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+        }
+
+        .page {
+            width: min(100%, 640px);
+            margin: 0 auto;
+            padding: 24px 16px 36px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: 34px;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            background: var(--card);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(255, 122, 162, 0.16);
+            box-shadow: 0 16px 32px rgba(168, 56, 101, 0.1);
+        }
+
+        .card-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 122, 162, 0.12);
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 24px;
+            margin: 0 0 8px;
+        }
+
+        .card-desc {
+            margin: 0 0 14px;
+            line-height: 1.8;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card-link {
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+    </style>
 </head>
 <body>
-    <p>正在进入游戏，如果没有自动跳转，请打开 <a href="./猜数字-微信版.html">猜数字-微信版.html</a>。</p>
+    <main class="page">
+        <section class="hero">
+            <h1>青青宝贝专属小游戏合集</h1>
+        </section>
+
+        <section class="grid">
+            <a class="card" href="./praise-box.html">
+                <div class="card-tag">哄女朋友开心</div>
+                <h2 class="card-title">夸夸盲盒</h2>
+                <p class="card-desc">点开盲盒，随机弹出一句专属夸夸文案，甜一点也更适合分享。</p>
+                <div class="card-link">打开游戏</div>
+            </a>
+
+            <a class="card" href="./guess-number.html">
+                <div class="card-tag">轻松互动</div>
+                <h2 class="card-title">猜数字</h2>
+                <p class="card-desc">适合微信里直接打开的轻量小游戏，输入数字就能玩。</p>
+                <div class="card-link">打开游戏</div>
+            </a>
+
+            <a class="card" href="./matching-game.html">
+                <div class="card-tag">日语小游戏</div>
+                <h2 class="card-title">五十音连连看</h2>
+                <p class="card-desc">把平假名、片假名和罗马音配成一组，单人和双人 PK 都能玩。</p>
+                <div class="card-link">打开游戏</div>
+            </a>
+        </section>
+    </main>
 </body>
 </html>

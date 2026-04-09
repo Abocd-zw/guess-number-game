@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#ff7aa2">
+    <meta name="description" content="一个适合在微信里打开的夸夸盲盒小游戏。">
+    <title>夸夸盲盒</title>
+    <style>
+        :root {
+            --bg-top: #fff1f5;
+            --bg-bottom: #ffe4ec;
+            --card: rgba(255, 255, 255, 0.9);
+            --text: #7a284b;
+            --muted: #a14f73;
+            --primary: #ff7aa2;
+            --primary-deep: #ff4f86;
+            --gold: #ffcf5a;
+            --shadow: rgba(168, 56, 101, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top, rgba(255, 255, 255, 0.7), transparent 35%),
+                linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+            overflow-x: hidden;
+        }
+
+        .page {
+            width: min(100%, 560px);
+            margin: 0 auto;
+            padding: 22px 16px 34px;
+            position: relative;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 20px rgba(168, 56, 101, 0.08);
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 36px;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            margin: 10px 0 0;
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255, 122, 162, 0.16);
+            border-radius: 28px;
+            padding: 20px;
+            box-shadow: 0 18px 40px var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .blind-box-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0 18px;
+        }
+
+        .blind-box {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.18s ease;
+        }
+
+        .blind-box:active {
+            transform: scale(0.97);
+        }
+
+        .box-top,
+        .box-bottom {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+            box-shadow: 0 16px 28px rgba(255, 79, 134, 0.22);
+        }
+
+        .box-top {
+            top: 18px;
+            width: 162px;
+            height: 52px;
+            z-index: 2;
+        }
+
+        .box-bottom {
+            bottom: 10px;
+            width: 150px;
+            height: 120px;
+        }
+
+        .box-ribbon-v,
+        .box-ribbon-h {
+            position: absolute;
+            background: linear-gradient(180deg, #ffd66f, var(--gold));
+            border-radius: 999px;
+            z-index: 3;
+        }
+
+        .box-ribbon-v {
+            top: 16px;
+            left: 50%;
+            width: 22px;
+            height: 148px;
+            transform: translateX(-50%);
+        }
+
+        .box-ribbon-h {
+            top: 74px;
+            left: 50%;
+            width: 136px;
+            height: 20px;
+            transform: translateX(-50%);
+        }
+
+        .box-heart {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 34px;
+            z-index: 4;
+            filter: drop-shadow(0 6px 8px rgba(255, 79, 134, 0.25));
+        }
+
+        .blind-box.opening .box-top {
+            animation: lid-pop 0.6s ease forwards;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 18px;
+            padding: 14px 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 122, 162, 0.16);
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .message-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,245,248,0.96));
+            border-radius: 22px;
+            padding: 18px;
+            min-height: 170px;
+            border: 1px solid rgba(255, 122, 162, 0.16);
+        }
+
+        .message-tag {
+            display: inline-flex;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 122, 162, 0.12);
+            color: var(--primary-deep);
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .message-text {
+            font-size: 22px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .message-sub {
+            margin-top: 12px;
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            min-height: 52px;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+            color: #fff;
+            box-shadow: 0 14px 24px rgba(255, 79, 134, 0.24);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.9);
+            color: var(--text);
+            border: 1px solid rgba(255, 122, 162, 0.18);
+        }
+
+        .list-card {
+            margin-top: 16px;
+            background: rgba(255, 255, 255, 0.82);
+            border-radius: 22px;
+            padding: 18px;
+            border: 1px solid rgba(255, 122, 162, 0.14);
+        }
+
+        .list-title {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+
+        .history {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-item {
+            background: #fff;
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px solid rgba(255, 122, 162, 0.14);
+            line-height: 1.7;
+            color: var(--text);
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .float-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .float-heart {
+            position: absolute;
+            bottom: -40px;
+            font-size: 24px;
+            animation: float-up 2.8s linear forwards;
+            opacity: 0.9;
+        }
+
+        .footer-tip {
+            margin-top: 16px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @keyframes lid-pop {
+            0% {
+                transform: translateX(-50%) translateY(0) rotate(0deg);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-28px) rotate(-8deg);
+            }
+            100% {
+                transform: translateX(-50%) translateY(-10px) rotate(-4deg);
+            }
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .hero h1 {
+                font-size: 31px;
+            }
+
+            .message-text {
+                font-size: 19px;
+            }
+
+            .stats,
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="floatLayer" class="float-layer"></div>
+
+    <main class="page">
+        <section class="hero">
+            <div class="hero-badge">甜甜小游戏 · 微信里也适合打开</div>
+            <h1>夸夸盲盒</h1>
+            <p>今天也要把我家臭宝夸到原地冒粉红泡泡。<br>点一下盲盒，收下一句专属沙雕小甜话。</p>
+        </section>
+
+        <section class="card">
+            <div class="blind-box-wrap">
+                <div id="blindBox" class="blind-box" role="button" tabindex="0" aria-label="打开夸夸盲盒">
+                    <div class="box-top"></div>
+                    <div class="box-bottom"></div>
+                    <div class="box-ribbon-v"></div>
+                    <div class="box-ribbon-h"></div>
+                    <div class="box-heart">💗</div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <span id="openCount" class="stat-value">0</span>
+                    <span class="stat-label">今天拆了几次</span>
+                </div>
+                <div class="stat">
+                    <span id="sweetIndex" class="stat-value">100%</span>
+                    <span class="stat-label">今日心动值</span>
+                </div>
+            </div>
+
+            <div class="message-card">
+                <div class="message-tag">今日专属夸夸</div>
+                <p id="messageText" class="message-text">点开盲盒，看看今天轮到怎么夸我家臭宝。</p>
+                <div id="messageSub" class="message-sub">老婆今天的任务很简单：负责可爱，剩下的交给我和虚拟宠物大顺。</div>
+            </div>
+
+            <div class="actions">
+                <button id="openBtn" class="btn btn-primary">打开盲盒</button>
+                <button id="randomBtn" class="btn btn-secondary">再换一句</button>
+            </div>
+
+            <div class="list-card">
+                <h3 class="list-title">刚刚开出来的甜甜记录</h3>
+                <div id="history" class="history"></div>
+            </div>
+        </section>
+
+        <div class="footer-tip">
+            这个页面适合部署成 HTTPS 链接后发到微信里打开。
+            <br>
+            现在这版已经带一点你们的专属味道了，后面还可以继续细化。
+        </div>
+    </main>
+
+    <script>
+        const messages = [
+            '臭宝你真的很离谱，怎么会有人连发呆都发得这么可爱。',
+            '老婆今天又漂亮得很不讲道理，我决定代表大顺提出严重表扬。',
+            '你一撒娇，我的原则就会自动进入休眠模式。',
+            '别人是可爱一下下，你是从头到脚都在稳定输出可爱。',
+            '臭宝你这个人吧，最大的缺点就是太招人喜欢了。',
+            '老婆你今天要是去参加可爱比赛，主办方大概率会怀疑你开挂。',
+            '本来今天有点普通，结果你一出现，空气都变成了恋爱限定款。',
+            '如果快乐可以实体化，那大顺应该已经叼着你的夸奖证书冲过来了。',
+            '你不是一般的甜，你是那种会让人想偷偷藏起来慢慢喜欢的甜。',
+            '臭宝你一笑，我的心情就像突然被按了加糖加奶加双倍奶盖。',
+            '老婆你真的很适合被宠着，因为你一可爱起来根本没有人扛得住。',
+            '你这个小家伙，明明什么都没做，就已经把我拿捏得死死的了。',
+            '今天如果要评选宇宙最值得被夸奖的人，我会连夜把票全投给你。',
+            '大顺虽然暂时不存在，但它如果存在，肯定也会天天围着你摇尾巴。',
+            '臭宝你真的很会长，刚刚好长在我觉得最可爱的那个点上。',
+            '老婆你属于那种，我越看越觉得“哎呀这也太好了吧”的人。',
+            '你的小脾气也可爱，你的小表情也可爱，反正总结就是你赢麻了。',
+            '如果可爱要交税，那你今天大概已经欠下天文数字了。',
+            '你一认真起来很迷人，你一犯傻的时候更是可爱到过分。',
+            '臭宝请继续放心大胆做自己，因为你这样就已经足够让我超级喜欢了。'
+        ];
+
+        const openBtn = document.getElementById('openBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const blindBox = document.getElementById('blindBox');
+        const messageText = document.getElementById('messageText');
+        const messageSub = document.getElementById('messageSub');
+        const openCountEl = document.getElementById('openCount');
+        const sweetIndexEl = document.getElementById('sweetIndex');
+        const historyEl = document.getElementById('history');
+        const floatLayer = document.getElementById('floatLayer');
+
+        let openCount = 0;
+        let history = [];
+        let lastIndex = -1;
+
+        function getRandomIndex() {
+            if (messages.length === 1) {
+                return 0;
+            }
+
+            let index = Math.floor(Math.random() * messages.length);
+            while (index === lastIndex) {
+                index = Math.floor(Math.random() * messages.length);
+            }
+            lastIndex = index;
+            return index;
+        }
+
+        function renderHistory() {
+            if (!history.length) {
+                historyEl.innerHTML = '<div class="empty">还没有拆盲盒，第一句甜话等你来打开。</div>';
+                return;
+            }
+
+            historyEl.innerHTML = history.map(item => `
+                <div class="history-item">${item}</div>
+            `).join('');
+        }
+
+        function updateStats() {
+            openCountEl.textContent = String(openCount);
+            sweetIndexEl.textContent = `${Math.min(100 + openCount * 3, 999)}%`;
+        }
+
+        function createFloatingHearts() {
+            const icons = ['💗', '💖', '💞', '✨', '🌸'];
+            for (let i = 0; i < 12; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'float-heart';
+                heart.textContent = icons[Math.floor(Math.random() * icons.length)];
+                heart.style.left = `${8 + Math.random() * 84}%`;
+                heart.style.animationDelay = `${Math.random() * 0.35}s`;
+                heart.style.fontSize = `${20 + Math.random() * 18}px`;
+                floatLayer.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 3200);
+            }
+        }
+
+        function popBoxAnimation() {
+            blindBox.classList.remove('opening');
+            void blindBox.offsetWidth;
+            blindBox.classList.add('opening');
+
+            setTimeout(() => {
+                blindBox.classList.remove('opening');
+            }, 700);
+        }
+
+        function openBlindBox() {
+            const index = getRandomIndex();
+            const text = messages[index];
+
+            openCount += 1;
+            history = [text, ...history].slice(0, 6);
+
+            messageText.textContent = text;
+            messageSub.textContent = '这句夸夸已经签收完成，今天也请继续做最可爱的自己。';
+
+            updateStats();
+            renderHistory();
+            popBoxAnimation();
+            createFloatingHearts();
+        }
+
+        openBtn.addEventListener('click', openBlindBox);
+        randomBtn.addEventListener('click', openBlindBox);
+        blindBox.addEventListener('click', openBlindBox);
+        blindBox.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openBlindBox();
+            }
+        });
+
+        updateStats();
+        renderHistory();
+    </script>
+</body>
+</html>
